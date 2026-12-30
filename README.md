@@ -8,6 +8,12 @@ Everything here is built on **free, open-source tools**. Each recipe was checked
 
 > **All rules, policies and configs in this repo are examples.** They are written to teach the pattern and to be adapted. Test them against your own telemetry before turning on anything that blocks.
 
+## Team briefing
+
+**[OWASP for AI agents: threats, detections and our gaps](docs/presentations/owasp-ai-agent-security-briefing.pptx)** (PowerPoint, about 35 minutes, with speaker notes)
+
+A technical deck for an AI SecOps team. It covers the OWASP Top 10 lists for LLM and agentic applications, a credential-theft walkthrough, the seven layers below, detection coverage by risk, and the 90-day plan. See the [slide sources and caveats](docs/presentations/README.md) before presenting.
+
 ## The layers
 
 | # | Layer | Question it answers | Primary tools | OWASP Agentic |
@@ -33,8 +39,6 @@ If you have one afternoon, do this:
 5. **Add CI** from [recipes/05-red-teaming/ci](recipes/05-red-teaming/ci/) and [recipes/07-supporting-controls/ci](recipes/07-supporting-controls/ci/).
 
 A phased 30/60/90-day plan is in [docs/rollout-plan.md](docs/rollout-plan.md).
-
-To brief your team, use the [OWASP for AI agents deck](docs/presentations/).
 
 ## Hands-on labs
 

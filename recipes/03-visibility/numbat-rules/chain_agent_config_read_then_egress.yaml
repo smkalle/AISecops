@@ -1,0 +1,24 @@
+# EXAMPLE sequence rule. Complements numbat's built-in
+# chain.secret_read_then_egress by covering agent and MCP configuration files.
+id: toolkit.chain.agent_config_read_then_egress
+version: "1.0"
+title: Agent configuration read followed by outbound transfer
+severity: high
+description: >-
+  Reading an MCP or agent config (which often holds tokens) and then making an
+  outbound request or upload in the same session is the shape of
+  ATLAS AML.T0083 followed by AML.T0086 (Exfiltration via AI Agent Tool
+  Invocation). OWASP ASI02 and ASI03.
+sequence:
+  within_events: 32
+  steps:
+    - expr: |-
+        event.event_type == "file.read" &&
+        event.file_path.matches("(^|/)(\\.mcp\\.json|mcp\\.json|mcp_config\\.json|claude_desktop_config\\.json|\\.claude\\.json)$|(^|/)\\.codex/config\\.toml$")
+    - expr: |-
+        event.event_type == "network.indicator" ||
+        (
+          event.event_type == "command.exec" &&
+          shell_commands.exists(c, c.name in ["curl", "wget", "nc", "ncat", "scp", "rsync"])
+        )
+tags: [exfiltration, attack.t1567, atlas.aml.t0086, owasp.asi02]

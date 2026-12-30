@@ -1,0 +1,85 @@
+# EXAMPLE OpenShell sandbox policy for a coding agent (OpenCode, Claude Code, Codex).
+# Field names follow the OpenShell policy schema reference (version 1) as of 2026-12.
+# Verify against your OpenShell release before use:
+#   https://docs.nvidia.com/openshell/latest/how-it-works/policies/schema
+#
+# Intent: deny by default. The agent can read system paths, write only its
+# workspace and /tmp, and reach only the endpoints listed below, from the listed
+# binaries. Credentials come from OpenShell providers bound to those endpoints;
+# the agent process never sees the real secret.
+version: 1
+
+filesystem_policy:
+  include_workdir: true        # the project checkout mounted as the working directory
+  read_only:
+    - /usr
+    - /lib
+    - /etc
+  read_write:
+    - /tmp
+  # Not listed, so not reachable: ~/.ssh, ~/.aws, ~/.config/gcloud, ~/.kube,
+  # other users' homes, docker.sock.
+
+landlock:
+  # Refuse to start if the kernel cannot enforce the filesystem rules.
+  compatibility: hard_requirement
+
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+
+network_policies:
+  # Model traffic. Add the matching provider with `openshell provider create`.
+  model_api:
+    endpoints:
+      - host: openrouter.ai
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-write
+    binaries:
+      - path: /usr/local/bin/opencode
+
+  # Read-only GitHub API for the gh CLI: the agent can read issues and PRs but
+  # cannot push, merge or change settings through this rule.
+  github_readonly:
+    endpoints:
+      - host: api.github.com
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+    binaries:
+      - path: /usr/bin/gh
+
+  # Package installs from the public registries only, read-only.
+  npm_registry:
+    endpoints:
+      - host: registry.npmjs.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+        allow_encoded_slash: true   # scoped package names use %2f
+    binaries:
+      - path: /usr/bin/node
+      - path: /usr/bin/npm
+
+  pypi:
+    endpoints:
+      - host: pypi.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      - host: files.pythonhosted.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+    binaries:
+      - path: /usr/bin/python3
+      - path: /usr/local/bin/uv
+
+# Not allowed by any rule above, so blocked: cloud metadata (169.254.169.254),
+# paste sites, arbitrary webhooks, and curl/wget to anywhere.

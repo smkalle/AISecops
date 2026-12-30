@@ -1,0 +1,29 @@
+title: AI Agent Requested Cloud Instance Metadata
+id: d107e8e7-6f9f-453a-8f4a-e35dd5c80e10
+status: experimental
+description: |
+    EXAMPLE rule. A coding agent requested a cloud instance metadata endpoint, a common
+    goal of prompt-injected credential theft. Maps to OWASP ASI03 and ATLAS AML.T0055.
+author: AI Agent SecOps Toolkit contributors
+date: 2026-12-30
+tags:
+    - attack.credential-access
+    - attack.t1552.005
+logsource:
+    product: ai_agent
+    category: agent_activity
+detection:
+    selection_net:
+        event_type: 'network.indicator'
+        url|contains:
+            - '169.254.169.254'
+            - 'metadata.google.internal'
+    selection_cmd:
+        event_type: 'command.exec'
+        command|contains:
+            - '169.254.169.254'
+            - 'metadata.google.internal'
+    condition: 1 of selection_*
+falsepositives:
+    - Infrastructure agents explicitly built to query instance metadata
+level: high

@@ -1,0 +1,7 @@
+# Test cases for agent-permission-bypass-flag
+# ruleid: agent-permission-bypass-flag
+claude --dangerously-skip-permissions -p "fix the build"
+# ruleid: agent-permission-bypass-flag
+codex exec --dangerously-bypass-approvals-and-sandbox "update deps"
+# ok: agent-permission-bypass-flag
+claude -p "fix the build"

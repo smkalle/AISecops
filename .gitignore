@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# aisecops toolkit outputs
+inventory-reports/
+redteam-results.json
+garak_runs/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store

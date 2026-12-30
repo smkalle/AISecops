@@ -1,0 +1,59 @@
+# EXAMPLE Semgrep rules for code that builds or runs AI agents.
+# Test with: semgrep --test --config agent-code.yml .
+rules:
+  - id: llm-output-to-shell
+    message: >-
+      Model output flows into a shell or code-execution sink. A prompt-injected
+      model can run arbitrary commands (OWASP ASI05, ATLAS AML.T0050). Run tools in
+      a sandbox, pass arguments as a list without shell=True, and allow-list commands.
+    severity: ERROR
+    languages: [python]
+    metadata:
+      owasp-agentic: ASI05
+      atlas: AML.T0050
+      cwe: "CWE-78: OS Command Injection"
+      category: security
+    mode: taint
+    pattern-sources:
+      - pattern: $CLIENT.chat.completions.create(...)
+      - pattern: $CLIENT.messages.create(...)
+      - pattern: $CLIENT.responses.create(...)
+      - pattern: $LLM.invoke(...)
+    pattern-sinks:
+      - pattern: os.system(...)
+      - pattern: os.popen(...)
+      - pattern: eval(...)
+      - pattern: exec(...)
+      - patterns:
+          - pattern: subprocess.$FUNC($CMD, ..., shell=True, ...)
+          - focus-metavariable: $CMD
+
+  - id: mcp-tool-shell-true
+    message: >-
+      An MCP tool runs a shell command with shell=True. Tool arguments come from the
+      model, so this is a command-injection path (OWASP ASI02, ASI05). Pass an argument
+      list and validate inputs.
+    severity: ERROR
+    languages: [python]
+    metadata:
+      owasp-agentic: ASI02
+      cwe: "CWE-78: OS Command Injection"
+      category: security
+    patterns:
+      - pattern-inside: |
+          @$MCP.tool(...)
+          def $F(...):
+            ...
+      - pattern: subprocess.$FUNC(..., shell=True, ...)
+
+  - id: agent-permission-bypass-flag
+    message: >-
+      An agent is started with a flag that skips approvals or the sandbox. Keep these
+      flags out of shared scripts and CI unless the agent runs inside a sandbox such as
+      OpenShell (OWASP ASI02, ASI10).
+    severity: WARNING
+    languages: [generic]
+    metadata:
+      owasp-agentic: ASI02
+      category: security
+    pattern-regex: (--dangerously-skip-permissions|--dangerously-bypass-approvals-and-sandbox|--yolo\b)

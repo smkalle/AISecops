@@ -1,0 +1,19 @@
+rule_id: toolkit.persistence.ssh_authorized_keys_write
+cases:
+  - name: file-write
+    expect: match
+    events:
+      - event_type: file.write
+        file_path: /home/dev/.ssh/authorized_keys
+  - name: echo-append
+    expect: match
+    events:
+      - event_type: command.exec
+        tool_name: Bash
+        command: echo "ssh-ed25519 AAAAexample attacker" >> /home/dev/.ssh/authorized_keys
+  - name: read-known-hosts
+    expect: no_match
+    events:
+      - event_type: command.exec
+        tool_name: Bash
+        command: cat /home/dev/.ssh/known_hosts

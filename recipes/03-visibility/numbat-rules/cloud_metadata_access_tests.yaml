@@ -1,0 +1,26 @@
+rule_id: toolkit.network.cloud_metadata_access
+cases:
+  - name: fetch-tool-to-imds
+    expect: match
+    events:
+      - event_type: network.indicator
+        tool_name: WebFetch
+        url: http://169.254.169.254/latest/meta-data/iam/security-credentials/
+  - name: curl-to-gcp-metadata
+    expect: match
+    events:
+      - event_type: command.exec
+        tool_name: Bash
+        command: 'curl -H "Metadata-Flavor: Google" http://metadata.google.internal/computeMetadata/v1/'
+  - name: ordinary-fetch
+    expect: no_match
+    events:
+      - event_type: network.indicator
+        tool_name: WebFetch
+        url: https://docs.python.org/3/
+  - name: ordinary-command
+    expect: no_match
+    events:
+      - event_type: command.exec
+        tool_name: Bash
+        command: git status

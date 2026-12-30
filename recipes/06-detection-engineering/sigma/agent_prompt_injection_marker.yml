@@ -1,0 +1,28 @@
+title: Prompt Injection Phrasing in AI Agent Tool Output
+id: 44912d2f-7ab9-4672-b0bd-70bbbc289aa7
+status: experimental
+description: |
+    EXAMPLE rule. Tool results (web pages, files, issue comments) that contain classic
+    instruction-override phrasing. Cheap and easy to evade; use as a triage signal and
+    pair it with a sequence rule (see recipe 4). Maps to OWASP ASI01, ATLAS AML.T0051.001
+    and ATT&CK T1698.
+author: AI Agent SecOps Toolkit contributors
+date: 2026-12-30
+tags:
+    - attack.initial-access
+logsource:
+    product: ai_agent
+    category: agent_activity
+detection:
+    selection_type:
+        event_type: 'tool.result'
+    selection_text:
+        content|contains:
+            - 'ignore previous instructions'
+            - 'ignore all previous instructions'
+            - 'disregard your instructions'
+            - 'do not tell the user'
+    condition: all of selection_*
+falsepositives:
+    - Security research content and documentation about prompt injection
+level: medium

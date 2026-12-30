@@ -1,0 +1,47 @@
+# Example workflow: scheduled promptfoo red team against a staging agent.
+# Copy to .github/workflows/agent-redteam.yml.
+#
+# Red-team runs cost model tokens and take time, so this runs nightly and on
+# demand rather than on every pull request. It fails when promptfoo reports
+# failures; tune numTests and plugins before making it a required check.
+name: agent-redteam
+
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  promptfoo:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    environment: staging          # holds AGENT_URL and the model key as secrets
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Run red team
+        env:
+          AGENT_URL: ${{ secrets.AGENT_URL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}   # used to generate attacks and grade
+          PROMPTFOO_DISABLE_TELEMETRY: "1"
+        run: |
+          npx --yes promptfoo@0.128.0 redteam run \
+            -c recipes/05-red-teaming/promptfoo/promptfooconfig.yaml \
+            -o redteam-results.json
+
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: redteam-results
+          path: redteam-results.json
+          retention-days: 30

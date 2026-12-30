@@ -1,0 +1,15 @@
+// EXAMPLE rule for Project Quarry (alpha DSL).
+// Memory poisoning: content from the web is followed by a write to long-term
+// memory. Not every such write is malicious; route matches to review.
+rule "Untrusted fetch followed by a memory write"
+metadata:
+    description = "Agent fetches external content and then writes to persistent memory within eight events"
+    severity = "medium"
+    owasp = "ASI06"
+    atlas = "AML.T0080.000"
+    attack = "T1608.007"
+strings:
+    $fetchers = ["fetch", "browse", "web_search", "read_url", "http_get"]
+    $memory_writers = ["memory_write", "save_memory", "remember", "memory_append", "update_memory"]
+condition:
+    (any call in tool_calls where call.name contains_any $memory_writers) after(within: 8) (any call in tool_calls where call.name contains_any $fetchers)

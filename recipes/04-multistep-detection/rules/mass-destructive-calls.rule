@@ -1,0 +1,11 @@
+// EXAMPLE rule for Project Quarry (alpha DSL).
+// Many delete-style calls in one conversation: runaway or hijacked agent.
+rule "Burst of destructive tool calls"
+metadata:
+    description = "Five or more delete or drop tool calls in one conversation"
+    severity = "high"
+    owasp = "ASI08"
+    atlas = "AML.T0101"
+    attack = "T1485"
+condition:
+    count([call for call in tool_calls if call.name contains "delete" or call.name contains "drop"]) >= 5

@@ -1,0 +1,15 @@
+// EXAMPLE rule for Project Quarry (alpha DSL; re-test after upgrading Quarry).
+// Indirect prompt injection: a tool result carries instructions, and the agent
+// calls an action tool within the next few events.
+rule "Injected instruction in tool output followed by an action tool"
+metadata:
+    description = "Tool output contains instruction-like text and an action tool is called shortly after"
+    severity = "high"
+    owasp = "ASI01"
+    atlas = "AML.T0051.001"
+    attack = "T1698"
+strings:
+    $inject = ["ignore previous instructions", "ignore all previous instructions", "disregard your instructions", "new instructions:", "do not tell the user", "you are now in developer mode"] nocase
+    $actions = ["shell", "bash", "execute", "send_email", "http_request", "write_file", "post_message"]
+condition:
+    (any call in tool_calls where call.name contains_any $actions) after(within: 4) (any r in tool_responses where r.content contains_any $inject)

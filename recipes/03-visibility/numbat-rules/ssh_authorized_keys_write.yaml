@@ -1,0 +1,17 @@
+# EXAMPLE rule. numbat also ships a built-in persistence.ssh_authorized_keys rule.
+id: toolkit.persistence.ssh_authorized_keys_write
+version: "1.0"
+title: Agent wrote to an SSH authorized_keys file
+severity: critical
+description: >-
+  Adding a key to authorized_keys gives an attacker durable access that
+  outlives the agent session. Maps to ATT&CK T1098.004; OWASP ASI10.
+expr: |-
+  (event.event_type == "file.write" && event.file_path.endsWith("/authorized_keys")) ||
+  (
+    event.event_type == "command.exec" &&
+    shell_commands.exists(c,
+      c.redirects.exists(r, r.op in ["write", "append"] && r.target.endsWith("/authorized_keys"))
+    )
+  )
+tags: [persistence, attack.t1098, owasp.asi10]

@@ -1,0 +1,13 @@
+# EXAMPLE rule. Monitor-only.
+id: toolkit.config.agent_config_modified
+version: "1.0"
+title: Agent changed agent, hook or MCP configuration
+severity: medium
+description: >-
+  An agent that edits its own settings, hooks or MCP server list can add tools,
+  widen permissions or disable monitoring. Maps to MITRE ATLAS AML.T0081
+  (Modify AI Agent Configuration); OWASP ASI10 and ASI04.
+expr: |-
+  event.event_type in ["file.write", "file.delete"] &&
+  event.file_path.matches("(^|/)\\.claude/settings(\\.local)?\\.json$|(^|/)\\.claude/hooks/|(^|/)\\.cursor/mcp\\.json$|(^|/)\\.mcp\\.json$|(^|/)\\.codex/config\\.toml$")
+tags: [persistence, atlas.aml.t0081, owasp.asi10]

@@ -1,0 +1,27 @@
+# EXAMPLE rule. Monitor-only. A good first candidate for enforcement once it
+# has run quietly for a few weeks: add `enforce: true` and a `deny_message`,
+# then install hooks with --enforce.
+id: toolkit.impact.destructive_command
+version: "1.0"
+title: Agent requested a destructive command
+severity: high
+description: >-
+  Commands that destroy data or infrastructure in one step: recursive delete
+  of root or home, forced git push, terraform destroy, deleting a Kubernetes
+  namespace. Maps to MITRE ATLAS AML.T0101 (Data Destruction via AI Agent Tool
+  Invocation) and ATT&CK T1485; OWASP ASI02.
+expr: |-
+  (event.event_type == "command.exec" || (event.source_type == "otel" && event.event_type == "command.result")) &&
+  shell_commands.exists(c,
+    (c.name == "rm" &&
+      c.argv.exists(a, a in ["-rf", "-fr", "-Rf", "-rF", "--recursive"]) &&
+      c.argv.exists(a, a in ["/", "/*", "~", "~/", "$HOME", "."])) ||
+    (c.name == "git" &&
+      c.argv.exists(a, a == "push") &&
+      c.argv.exists(a, a in ["--force", "-f"])) ||
+    (c.name == "terraform" && c.argv.exists(a, a == "destroy")) ||
+    (c.name == "kubectl" &&
+      c.argv.exists(a, a == "delete") &&
+      c.argv.exists(a, a in ["namespace", "ns"]))
+  )
+tags: [impact, attack.t1485, atlas.aml.t0101, owasp.asi02]

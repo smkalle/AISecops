@@ -1,0 +1,72 @@
+# Example workflow: scan agent skills and MCP configs committed to a repository.
+# Copy to .github/workflows/agent-inventory.yml and adjust the paths.
+#
+# Uses only offline analyzers, so no repository content leaves the runner.
+# To add Snyk Agent Scan (cloud analysis), see the commented job at the end.
+name: agent-inventory
+
+on:
+  pull_request:
+    paths:
+      - ".claude/**"
+      - ".cursor/**"
+      - "**/SKILL.md"
+      - "**/mcp.json"
+      - ".mcp.json"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  skills-and-mcp:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install scanners (pinned)
+        run: |
+          uv tool install --python 3.13 cisco-ai-mcp-scanner==4.8.9
+          uv tool install cisco-ai-skill-scanner==2.3.4
+
+      - name: Scan skills (core analyzers, offline)
+        run: |
+          set -euo pipefail
+          status=0
+          while IFS= read -r -d '' skill_md; do
+            dir="$(dirname "$skill_md")"
+            echo "::group::skill-scanner $dir"
+            skill-scanner scan "$dir" --fail-on-severity high || status=1
+            echo "::endgroup::"
+          done < <(find . -name SKILL.md -not -path './.git/*' -print0)
+          exit "$status"
+
+      # Listing a server's tools means starting it. Only scan MCP configs whose
+      # servers you are willing to run on a CI runner, and never with secrets set.
+      - name: Scan committed MCP configs (YARA, offline)
+        run: |
+          set -euo pipefail
+          for cfg in .mcp.json .cursor/mcp.json; do
+            if [ -f "$cfg" ]; then
+              mcp-scanner --config-path "$cfg" --analyzers yara --format summary
+            fi
+          done
+
+  # snyk-agent-scan:
+  #   runs-on: ubuntu-latest
+  #   permissions:
+  #     contents: read
+  #   steps:
+  #     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+  #       with:
+  #         persist-credentials: false
+  #     - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+  #     - name: Snyk Agent Scan (sends component data to Snyk)
+  #       env:
+  #         SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+  #       run: uvx snyk-agent-scan@0.7.5 --ci --json .claude/skills

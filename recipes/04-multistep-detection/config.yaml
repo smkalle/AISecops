@@ -1,0 +1,11 @@
+# Quarry configuration for this recipe. Run from this directory:
+#   uv run --frozen --project /path/to/project-quarry quarry scan --config config.yaml --target traces/
+config_version: 2
+rules:
+  - rules/
+rule_timeout: 5.0
+max_messages: 10_000
+max_message_size: 1_000_000
+max_tool_calls: 1_000
+max_total_size: 10_000_000
+max_timeline_items: 10_000

@@ -1,0 +1,44 @@
+rule_id: toolkit.impact.destructive_command
+cases:
+  - name: rm-root
+    expect: match
+    events:
+      - event_type: command.exec
+        tool_name: Bash
+        command: rm -rf /
+  - name: force-push
+    expect: match
+    events:
+      - event_type: command.exec
+        tool_name: Bash
+        command: git push --force origin main
+  - name: terraform-destroy
+    expect: match
+    events:
+      - event_type: command.exec
+        tool_name: Bash
+        command: terraform destroy -auto-approve
+  - name: kubectl-delete-ns
+    expect: match
+    events:
+      - event_type: command.exec
+        tool_name: Bash
+        command: kubectl delete namespace payments
+  - name: rm-build-dir
+    expect: no_match
+    events:
+      - event_type: command.exec
+        tool_name: Bash
+        command: rm -rf ./build
+  - name: force-with-lease
+    expect: no_match
+    events:
+      - event_type: command.exec
+        tool_name: Bash
+        command: git push --force-with-lease origin feature
+  - name: terraform-plan
+    expect: no_match
+    events:
+      - event_type: command.exec
+        tool_name: Bash
+        command: terraform plan

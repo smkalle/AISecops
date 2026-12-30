@@ -1,0 +1,19 @@
+# EXAMPLE rule. Monitor-only.
+id: toolkit.network.cloud_metadata_access
+version: "1.0"
+title: Agent requested a cloud instance metadata endpoint
+severity: high
+description: >-
+  Instance metadata services hand out short-lived cloud credentials. A coding
+  agent reaching them usually means a prompt-injected credential grab. Maps to
+  MITRE ATT&CK T1552.005 and ATLAS AML.T0055; OWASP ASI03.
+expr: |-
+  (
+    event.event_type == "network.indicator" &&
+    event.url != null &&
+    (event.url.contains("169.254.169.254") || event.url.contains("metadata.google.internal") || event.url.contains("fd00:ec2::254"))
+  ) || (
+    (event.event_type == "command.exec" || (event.source_type == "otel" && event.event_type == "command.result")) &&
+    (event.command.contains("169.254.169.254") || event.command.contains("metadata.google.internal"))
+  )
+tags: [credential_access, attack.t1552, atlas.aml.t0055, owasp.asi03]

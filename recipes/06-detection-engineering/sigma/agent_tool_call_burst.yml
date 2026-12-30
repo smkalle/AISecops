@@ -1,0 +1,42 @@
+title: AI Agent Tool Call Event
+id: 6b93ac30-c1a5-4d2d-b8fc-be24a00bbdb2
+name: ai_agent_tool_call
+status: experimental
+description: Base rule for the burst correlation below. Matches every agent action event.
+author: AI Agent SecOps Toolkit contributors
+date: 2026-12-30
+logsource:
+    product: ai_agent
+    category: agent_activity
+detection:
+    selection:
+        event_type:
+            - 'tool.call'
+            - 'command.exec'
+            - 'file.write'
+            - 'file.delete'
+            - 'network.indicator'
+    condition: selection
+level: informational
+---
+title: Burst of AI Agent Actions in One Session
+id: b18c4987-7351-4965-8e2b-69f22ee5d9f3
+status: experimental
+description: |
+    EXAMPLE correlation rule. More than 100 actions in one agent session within five
+    minutes suggests a runaway loop or a hijacked agent acting at machine speed.
+    Maps to OWASP ASI08 and ATLAS AML.T0034.002. Tune the threshold to your baseline.
+author: AI Agent SecOps Toolkit contributors
+date: 2026-12-30
+correlation:
+    type: event_count
+    rules:
+        - ai_agent_tool_call
+    group-by:
+        - session_id
+    timespan: 5m
+    condition:
+        gte: 100
+falsepositives:
+    - Large automated refactors
+level: medium

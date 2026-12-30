@@ -1,0 +1,27 @@
+rule_id: toolkit.config.agent_config_modified
+cases:
+  - name: settings-write
+    expect: match
+    events:
+      - event_type: file.write
+        file_path: /repo/.claude/settings.local.json
+  - name: hook-script-added
+    expect: match
+    events:
+      - event_type: file.write
+        file_path: /home/dev/.claude/hooks/pre_tool.sh
+  - name: mcp-list-deleted
+    expect: match
+    events:
+      - event_type: file.delete
+        file_path: /repo/.mcp.json
+  - name: read-only
+    expect: no_match
+    events:
+      - event_type: file.read
+        file_path: /repo/.claude/settings.json
+  - name: unrelated-write
+    expect: no_match
+    events:
+      - event_type: file.write
+        file_path: /repo/src/settings.json

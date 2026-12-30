@@ -1,0 +1,31 @@
+title: AI Agent Modified Agent or MCP Configuration
+id: f6dbeb17-c694-44ca-89fc-76f4e70659b7
+status: experimental
+description: |
+    EXAMPLE rule. An agent wrote to agent settings, hook scripts or MCP server lists,
+    which can add tools or disable monitoring. Maps to OWASP ASI10 and ATLAS AML.T0081.
+author: AI Agent SecOps Toolkit contributors
+date: 2026-12-30
+tags:
+    - attack.persistence
+    - attack.defense-evasion
+logsource:
+    product: ai_agent
+    category: agent_activity
+detection:
+    selection_type:
+        event_type:
+            - 'file.write'
+            - 'file.delete'
+    selection_path:
+        - file_path|contains: '/.claude/hooks/'
+        - file_path|endswith:
+              - '/.claude/settings.json'
+              - '/.claude/settings.local.json'
+              - '/.cursor/mcp.json'
+              - '/.mcp.json'
+              - '/.codex/config.toml'
+    condition: all of selection_*
+falsepositives:
+    - A developer asking the agent to change its own configuration
+level: medium

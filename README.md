@@ -34,6 +34,8 @@ If you have one afternoon, do this:
 
 A phased 30/60/90-day plan is in [docs/rollout-plan.md](docs/rollout-plan.md).
 
+To brief your team, use the [OWASP for AI agents deck](docs/presentations/).
+
 ## Hands-on labs
 
 | Lab | What you build | Needs |
@@ -50,7 +52,8 @@ A phased 30/60/90-day plan is in [docs/rollout-plan.md](docs/rollout-plan.md).
 │   ├── tool-status.md        # every tool: repo, license, version, maturity, verification date
 │   ├── threat-mapping.md     # OWASP ASI01-ASI10 -> controls -> MITRE ATLAS / ATT&CK
 │   ├── cookbook-review.md    # what was corrected from the original cookbook
-│   └── rollout-plan.md       # 30/60/90-day adoption plan for a SecOps team
+│   ├── rollout-plan.md       # 30/60/90-day adoption plan for a SecOps team
+│   └── presentations/        # OWASP briefing deck for the AI SecOps team
 ├── recipes/
 │   ├── 01-inventory/         # scan scripts, CI job
 │   ├── 02-containment/       # OpenShell policies, Shirudo notes
